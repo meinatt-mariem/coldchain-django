@@ -1,0 +1,46 @@
+{% load static %}
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cold Chain Monitor — Connexion</title>
+
+  <link rel="stylesheet" href="{% static 'frontend/css/Login.css' %}">
+</head>
+<body>
+
+  <div class="page">
+    <div class="card">
+      <h1 class="title">Connexion</h1>
+      <p class="subtitle">Accédez à votre espace de monitoring.</p>
+
+      <form method="POST" action="{% url 'frontend:login' %}" class="form">
+  {% csrf_token %}
+
+  <label class="label" for="username">Nom d’utilisateur</label>
+  <input name="username" id="username" class="input" type="text" required>
+
+  <label class="label" for="password">Mot de passe</label>
+  <input name="password" id="password" class="input" type="password" required>
+
+  <button class="btn" type="submit">Se connecter</button>
+
+  {% if error %}
+    <p class="msg error">{{ error }}</p>
+  {% endif %}
+</form>
+
+      <div class="hint">
+        <p><b>Test</b> (provisoire):</p>
+        <ul>
+          <li>Technical / Techtech22</li>
+          <li>Pharma / Pharphar22</li>
+          <li>SiteManager / Sitesite22</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

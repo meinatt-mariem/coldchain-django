@@ -1,0 +1,51 @@
+{% extends "frontend/base.html" %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'frontend/css/App.css' %}">
+
+<link rel="stylesheet" href="{% static 'frontend/css/Dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container">
+  <h1 class="title">Dashboard Température & Humidité (DHT11)</h1>
+
+  <div class="cards">
+    <div class="card">
+      <div class="card-header">Température</div>
+      <div class="card-value" id="tempValue">-- °C</div>
+      <div class="card-sub" id="tempTime">--</div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">Humidité</div>
+      <div class="card-value" id="humValue">-- %</div>
+      <div class="card-sub" id="humTime">--</div>
+    </div>
+  </div>
+
+  <div class="center">
+    <a class="big-btn" href="{% url 'frontend:graph' %}">VOIR GRAPHIQUE 30 DERNIERS JOURS</a>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'frontend/js/api.js' %}"></script>
+<script>
+  async function loadLatest() {
+    const data = await apiGetLatest();
+    if (!data) return;
+
+    document.getElementById("tempValue").textContent = `${data.temp} °C`;
+    document.getElementById("humValue").textContent  = `${data.hum} %`;
+
+    const dt = new Date(data.dt);
+    document.getElementById("tempTime").textContent = dt.toLocaleString();
+    document.getElementById("humTime").textContent  = dt.toLocaleString();
+  }
+  loadLatest();
+  setInterval(loadLatest, 15000);
+</script>
+{% endblock %}

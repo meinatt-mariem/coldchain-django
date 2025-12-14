@@ -1,0 +1,47 @@
+{% load static %}
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Cold Chain Monitor</title>
+<link rel="stylesheet" href="{% static 'frontend/css/App.css' %}">
+
+  <link rel="stylesheet" href="{% static 'frontend/css/Navbar.css' %}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-left">
+      <h2 class="logo">Monitoring DHT11</h2>
+    </div>
+
+    <div class="navbar-right">
+
+  {# إذا كاين فـ /admin/ => بين غير زر Admin #}
+  {% if request.path|slice:":6" == "/admin" %}
+    <a class="nav-btn" href="/admin/">Admin</a>
+
+  {% else %}
+    <a class="nav-btn" href="{% url 'frontend:home' %}">Accueil</a>
+
+    {% if request.user.is_authenticated %}
+      <a class="nav-btn" href="{% url 'frontend:user_dashboard' %}">Dashboard</a>
+      <a class="nav-btn" href="{% url 'frontend:graph' %}">Graph</a>
+      <a class="nav-btn" href="{% url 'frontend:logout' %}">Logout</a>
+    {% else %}
+      <a class="nav-btn" href="{% url 'frontend:login' %}">Authentification User</a>
+      <a class="nav-btn" href="/admin/">Authentification Admin</a>
+    {% endif %}
+  {% endif %}
+
+</div>
+  </nav>
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

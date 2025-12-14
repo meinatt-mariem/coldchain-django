@@ -1,0 +1,190 @@
+{% extends "frontend/base.html" %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'frontend/css/Dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="page-wrap">
+
+  <div class="header">
+    <h1 class="page-title">Cold Chain Monitor</h1>
+    <p class="page-subtitle">
+      {{ role_name }} — <b>{{ request.user.username }}</b>
+    </p>
+  </div>
+
+  <!-- KPIs -->
+  <div class="kpi-grid">
+
+    <div class="kpi-card border-blue">
+      <div class="kpi-label">Température</div>
+      <div class="kpi-value">
+        {% if latest %}{{ latest.temp }}°C{% else %}--{% endif %}
+      </div>
+      {% if latest %}
+        <div class="kpi-badge {% if latest.temp > 8 %}badge-danger{% else %}badge-ok{% endif %}">
+          {% if latest.temp > 8 %}🔥 Critique{% else %}✅ OK{% endif %}
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="kpi-card border-green">
+      <div class="kpi-label">Humidité</div>
+      <div class="kpi-value">
+        {% if latest %}{{ latest.hum }}%{% else %}--{% endif %}
+      </div>
+      <div class="kpi-badge badge-ok">✅ OK</div>
+    </div>
+
+    <div class="kpi-card border-orange">
+      <div class="kpi-label">Alertes</div>
+      <div class="kpi-value">{{ alerts_count|default:"0" }}</div>
+      <div class="kpi-badge {% if alerts_count|default:0 > 0 %}badge-warn{% else %}badge-ok{% endif %}">
+        {% if alerts_count|default:0 > 0 %}⚠️ Alerte{% else %}✅ OK{% endif %}
+      </div>
+    </div>
+
+    <div class="kpi-card border-purple">
+      <div class="kpi-label">Mesures</div>
+      <div class="kpi-value">{{ measures_count|default:"0" }}</div>
+      <div class="kpi-badge badge-ok">✅ OK</div>
+    </div>
+
+  </div>
+
+  <!-- Charts preview (اختياري) -->
+  <div class="charts-row">
+    <div class="panel">
+      <div class="panel-title">📈 Température</div>
+      <div class="panel-body">
+        <canvas id="tempChart" height="120"></canvas>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">💧 Humidité</div>
+      <div class="panel-body">
+        <canvas id="humChart" height="120"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="actions-center">
+    <a class="big-btn" href="{% url 'frontend:graph' %}">
+      VOIR GRAPHIQUE 30 DERNIERS JOURS
+    </a>
+  </div>
+
+  <!-- Alerts list -->
+  <div class="panel wide">
+    <div class="panel-title">🔔 Mes alertes</div>
+
+    {% if alerts %}
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Measurement</th>
+              <th>Status</th>
+              <th>Counter</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for a in alerts %}
+              <tr>
+                <td>{{ a.id }}</td>
+                <td>
+                  {% if a.measurement %}
+                    {{ a.measurement.dt }} | T={{ a.measurement.temp }}°C H={{ a.measurement.hum }}%
+                  {% else %}
+                    --
+                  {% endif %}
+                </td>
+                <td>
+                  <span class="pill
+                    {% if a.status == 'Open' %}pill-open{% elif a.status == 'Acknowledged' %}pill-ack{% else %}pill-closed{% endif %}">
+                    {{ a.status }}
+                  </span>
+                </td>
+                <td>{{ a.counter|default:"0" }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="empty">Aucune alerte assignée pour le moment ✅</p>
+    {% endif %}
+  </div>
+
+  <!-- Latest measures table (اختياري) -->
+  <div class="panel wide">
+    <div class="panel-title">Dernières mesures</div>
+
+    {% if recent_measurements %}
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Heure</th>
+              <th>Température</th>
+              <th>Humidité</th>
+              <th>Statut</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for m in recent_measurements %}
+              <tr>
+                <td>{{ m.dt|date:"H:i" }}</td>
+                <td class="{% if m.temp > 8 %}t-danger{% endif %}">{{ m.temp }}°C</td>
+                <td class="t-ok">{{ m.hum }}%</td>
+                <td>
+                  <span class="pill {% if m.temp > 8 %}pill-open{% else %}pill-closed{% endif %}">
+                    {% if m.temp > 8 %}Alerte{% else %}OK{% endif %}
+                  </span>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="empty">Pas de mesures disponibles.</p>
+    {% endif %}
+  </div>
+
+</div>
+
+<!-- JS: charts (اختياري) -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+(async function () {
+  try {
+    // عوّض endpoint حسب عندك (مثلاً /api/measurements/?limit=30)
+    const res = await fetch("/api/measurements/");
+    const data = await res.json();
+
+    const labels = data.map(x => x.dt).slice(-30);
+    const temps = data.map(x => x.temp).slice(-30);
+    const hums  = data.map(x => x.hum).slice(-30);
+
+    new Chart(document.getElementById("tempChart"), {
+      type: "line",
+      data: { labels, datasets: [{ label: "Temp (°C)", data: temps }] },
+      options: { responsive: true }
+    });
+
+    new Chart(document.getElementById("humChart"), {
+      type: "line",
+      data: { labels, datasets: [{ label: "Hum (%)", data: hums }] },
+      options: { responsive: true }
+    });
+  } catch (e) {
+    console.log("Charts error:", e);
+  }
+})();
+</script>
+{% endblock %}

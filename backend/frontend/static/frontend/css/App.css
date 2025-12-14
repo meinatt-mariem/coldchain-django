@@ -1,0 +1,99 @@
+/* App.css - global layout */
+:root{
+  --bg: #eef3fb;
+  --card: rgba(255,255,255,.62);
+  --card2: rgba(255,255,255,.72);
+  --border: rgba(255,255,255,.75);
+  --shadow: 0 14px 34px rgba(0,0,0,.10);
+  --text: #1e2a44;
+  --muted: #6b7a90;
+
+  --blue:#2f6fe4;
+  --green:#22c55e;
+  --orange:#f59e0b;
+  --purple:#a855f7;
+  --red:#ef4444;
+}
+
+*{ box-sizing: border-box; }
+html,body{ height:100%; }
+body{
+  margin:0;
+  font-family: "Segoe UI", Arial, sans-serif;
+  color: var(--text);
+  background:
+    radial-gradient(circle at 15% 10%, #ffffff 0%, #f6f9ff 30%, var(--bg) 100%);
+}
+
+main{
+  padding: 26px 18px 70px;
+}
+
+a{ color: inherit; }
+.container{
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+/* glass panel */
+.panel{
+  background: var(--card);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(12px);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+}
+
+.panel-title{
+  font-weight: 800;
+  padding: 14px 16px;
+  border-bottom: 1px solid rgba(255,255,255,.75);
+}
+
+.panel-body{
+  padding: 16px;
+}
+
+.small-muted{ color: var(--muted); font-weight: 600; }
+
+/* buttons */
+.btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  padding: 12px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.75);
+  background: rgba(255,255,255,.70);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 12px 26px rgba(0,0,0,.10);
+  text-decoration:none;
+  font-weight: 800;
+  cursor:pointer;
+  transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+}
+.btn:hover{ transform: translateY(-1px); background: rgba(255,255,255,.82); box-shadow: 0 16px 32px rgba(0,0,0,.12); }
+.btn:active{ transform: translateY(0px); }
+
+.btn-outline{
+  background: rgba(255,255,255,.45);
+}
+.btn-ghost{
+  background: transparent;
+  box-shadow: none;
+  border: 1px dashed rgba(255,255,255,.7);
+}
+.big-btn{
+  display:inline-block;
+  padding: 14px 28px;
+  border-radius: 999px;
+  text-decoration:none;
+  font-weight: 900;
+  letter-spacing:.6px;
+  color:#fff;
+  background: linear-gradient(90deg, #6f42c1, #d63384);
+  box-shadow: 0 16px 34px rgba(111,66,193,.25);
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.big-btn:hover{ transform: translateY(-1px); box-shadow: 0 20px 40px rgba(111,66,193,.30); }

@@ -1,0 +1,39 @@
+/* Graph.css */
+
+.graph-wrap{
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+.graph-title{
+  text-align:center;
+  font-size: 40px;
+  font-weight: 900;
+  margin: 10px 0 18px;
+}
+
+.graph-top{
+  display:flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.select{
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(255,255,255,.75);
+  background: rgba(255,255,255,.70);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 12px 26px rgba(0,0,0,.10);
+  font-weight: 800;
+  outline: none;
+}
+
+.status{
+  margin: 10px 0 0;
+  font-weight: 800;
+  color: var(--muted);
+}
